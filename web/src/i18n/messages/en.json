@@ -1,0 +1,143 @@
+{
+  "common": {
+    "appName": "AgentForge",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "back": "Back",
+    "search": "Search",
+    "filter": "Filter",
+    "export": "Export",
+    "import": "Import",
+    "status": "Status",
+    "actions": "Actions",
+    "name": "Name",
+    "description": "Description",
+    "createdAt": "Created At",
+    "updatedAt": "Updated At",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "active": "Active",
+    "draft": "Draft",
+    "beta": "Beta",
+    "published": "Published",
+    "noData": "No data",
+    "language": "Language",
+    "chinese": "中文",
+    "english": "English"
+  },
+  "front": {
+    "title": "Agent Applications",
+    "subtitle": "Select an application domain to run agents",
+    "recent": "Recent",
+    "allApps": "All Applications",
+    "runAgent": "Run",
+    "inputPlaceholder": "Enter your request...",
+    "submit": "Submit",
+    "result": "Result",
+    "trace": "Execution Trace",
+    "input": "Input"
+  },
+  "console": {
+    "title": "Operations Console",
+    "subtitle": "Business data overview and operations management",
+    "dashboard": "Dashboard",
+    "totalRuns": "Total Runs",
+    "successRate": "Success Rate",
+    "avgDuration": "Avg Duration",
+    "pendingApprovals": "Pending Approvals",
+    "recentRuns": "Recent Runs",
+    "domainWorkspace": "Domain Workspace"
+  },
+  "admin": {
+    "title": "Configuration Center",
+    "subtitle": "Agent platform technical configuration",
+    "nav": {
+      "domains": "Domains",
+      "prompts": "Prompts",
+      "tools": "Business Tools",
+      "uiTools": "UI Tools",
+      "knowledgeBases": "Knowledge Bases",
+      "workflows": "Workflows",
+      "approvals": "Approvals",
+      "agentRuns": "Agent Runs",
+      "llmProviders": "LLM Providers"
+    },
+    "domains": {
+      "title": "Domain Management",
+      "create": "New Domain",
+      "code": "Domain Code",
+      "config": "Configuration"
+    },
+    "prompts": {
+      "title": "Prompt Management",
+      "create": "New Prompt",
+      "editor": "Prompt Editor",
+      "variables": "Variables",
+      "version": "Version"
+    },
+    "tools": {
+      "title": "Tool Management",
+      "create": "New Tool",
+      "schema": "Schema Config",
+      "test": "Test Call",
+      "riskLevel": "Risk Level"
+    },
+    "knowledgeBases": {
+      "title": "Knowledge Base Management",
+      "create": "New Knowledge Base",
+      "documents": "Documents",
+      "chunks": "Chunks",
+      "retrievalTest": "Retrieval Test"
+    },
+    "workflows": {
+      "title": "Workflow Management",
+      "create": "New Workflow",
+      "builder": "Visual Builder",
+      "publish": "Publish"
+    },
+    "approvals": {
+      "title": "Approval Tasks",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "agentRuns": {
+      "title": "Agent Runs",
+      "detail": "Run Detail",
+      "trace": "Trace"
+    },
+    "llmProviders": {
+      "title": "LLM Providers",
+      "subtitle": "Configure LLM provider API keys and endpoints",
+      "provider": "Provider",
+      "apiKey": "API Key",
+      "baseUrl": "Base URL",
+      "model": "Default Model",
+      "testConnection": "Test Connection",
+      "connectionSuccess": "Connection successful",
+      "connectionFailed": "Connection failed"
+    }
+  },
+  "domains": {
+    "travel": {
+      "name": "Travel Assistant",
+      "description": "Plan trips, book flights, find hotels, and manage itineraries with natural language",
+      "examplePrompt": "Plan a 5-day trip to Tokyo for 2 people under $3000"
+    },
+    "customerService": {
+      "name": "Customer Service",
+      "description": "Handle support tickets, route inquiries, draft responses, and escalate issues",
+      "examplePrompt": "Summarize open tickets with SLA breach risk"
+    },
+    "dataAnalysis": {
+      "name": "Data Analysis",
+      "description": "Query datasets, generate visualizations, surface insights, and produce reports",
+      "examplePrompt": "Show monthly revenue trends and flag anomalies"
+    }
+  }
+}

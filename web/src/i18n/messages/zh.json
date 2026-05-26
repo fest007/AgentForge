@@ -1,0 +1,143 @@
+{
+  "common": {
+    "appName": "AgentForge",
+    "loading": "加载中...",
+    "save": "保存",
+    "cancel": "取消",
+    "create": "创建",
+    "edit": "编辑",
+    "delete": "删除",
+    "confirm": "确认",
+    "back": "返回",
+    "search": "搜索",
+    "filter": "筛选",
+    "export": "导出",
+    "import": "导入",
+    "status": "状态",
+    "actions": "操作",
+    "name": "名称",
+    "description": "描述",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "active": "活跃",
+    "draft": "草稿",
+    "beta": "测试中",
+    "published": "已发布",
+    "noData": "暂无数据",
+    "language": "语言",
+    "chinese": "中文",
+    "english": "English"
+  },
+  "front": {
+    "title": "智能应用中心",
+    "subtitle": "选择一个应用领域来运行 Agent",
+    "recent": "最近使用",
+    "allApps": "全部应用",
+    "runAgent": "运行",
+    "inputPlaceholder": "输入你的需求...",
+    "submit": "提交",
+    "result": "运行结果",
+    "trace": "执行链路",
+    "input": "输入参数"
+  },
+  "console": {
+    "title": "运营工作台",
+    "subtitle": "业务数据概览与运营管理",
+    "dashboard": "数据看板",
+    "totalRuns": "总运行次数",
+    "successRate": "成功率",
+    "avgDuration": "平均耗时",
+    "pendingApprovals": "待审核",
+    "recentRuns": "最近运行",
+    "domainWorkspace": "垂类工作台"
+  },
+  "admin": {
+    "title": "配置管理中心",
+    "subtitle": "Agent 平台技术配置",
+    "nav": {
+      "domains": "垂类管理",
+      "prompts": "Prompt 管理",
+      "tools": "业务工具",
+      "uiTools": "UI 工具",
+      "knowledgeBases": "知识库",
+      "workflows": "工作流",
+      "approvals": "审核任务",
+      "agentRuns": "运行日志",
+      "llmProviders": "模型配置"
+    },
+    "domains": {
+      "title": "垂类管理",
+      "create": "新建垂类",
+      "code": "垂类编码",
+      "config": "配置详情"
+    },
+    "prompts": {
+      "title": "Prompt 管理",
+      "create": "新建 Prompt",
+      "editor": "Prompt 编辑器",
+      "variables": "变量",
+      "version": "版本"
+    },
+    "tools": {
+      "title": "工具管理",
+      "create": "新建工具",
+      "schema": "Schema 配置",
+      "test": "测试调用",
+      "riskLevel": "风险等级"
+    },
+    "knowledgeBases": {
+      "title": "知识库管理",
+      "create": "新建知识库",
+      "documents": "文档管理",
+      "chunks": "分片",
+      "retrievalTest": "召回测试"
+    },
+    "workflows": {
+      "title": "工作流管理",
+      "create": "新建工作流",
+      "builder": "可视化编排",
+      "publish": "发布"
+    },
+    "approvals": {
+      "title": "审核任务",
+      "pending": "待审核",
+      "approved": "已通过",
+      "rejected": "已拒绝"
+    },
+    "agentRuns": {
+      "title": "运行日志",
+      "detail": "运行详情",
+      "trace": "Trace 追踪"
+    },
+    "llmProviders": {
+      "title": "模型配置",
+      "subtitle": "配置 LLM 服务商的 API Key 和接口地址",
+      "provider": "服务商",
+      "apiKey": "API Key",
+      "baseUrl": "Base URL",
+      "model": "默认模型",
+      "testConnection": "测试连接",
+      "connectionSuccess": "连接成功",
+      "connectionFailed": "连接失败"
+    }
+  },
+  "domains": {
+    "travel": {
+      "name": "旅行助手",
+      "description": "用自然语言规划行程、预订机票酒店、管理旅行计划",
+      "examplePrompt": "帮我规划一个5天的东京双人游，预算3万以内"
+    },
+    "customerService": {
+      "name": "智能客服",
+      "description": "自动处理工单、路由咨询、起草回复、升级问题",
+      "examplePrompt": "汇总有 SLA 违约风险的待处理工单"
+    },
+    "dataAnalysis": {
+      "name": "数据分析",
+      "description": "查询数据集、生成可视化图表、发现洞察、输出分析报告",
+      "examplePrompt": "展示月度营收趋势并标记异常点"
+    }
+  }
+}

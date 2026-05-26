@@ -1,0 +1,258 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Domain {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  icon        String?
+  status      String   @default("draft")
+  config      Json
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  agents    Agent[]
+  prompts   Prompt[]
+  agentRuns AgentRun[]
+}
+
+model Agent {
+  id              String   @id @default(cuid())
+  domainId        String
+  name            String
+  code            String
+  model           String
+  temperature     Float    @default(0.7)
+  maxTokens       Int?
+  promptId        String?
+  outputSchema    Json?
+  knowledgeConfig Json?
+  toolIds         String[]
+  guardrailIds    String[]
+  status          String   @default("draft")
+  version         Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  domain Domain @relation(fields: [domainId], references: [id])
+}
+
+model Prompt {
+  id        String   @id @default(cuid())
+  domainId  String?
+  name      String
+  code      String
+  content   String
+  variables Json?
+  version   Int      @default(1)
+  status    String   @default("draft")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  domain   Domain?         @relation(fields: [domainId], references: [id])
+  versions PromptVersion[]
+}
+
+model Tool {
+  id              String   @id @default(cuid())
+  name            String
+  code            String   @unique
+  type            String
+  category        String   @default("business")
+  description     String?
+  inputSchema     Json
+  outputSchema    Json?
+  config          Json?
+  riskLevel       String   @default("low")
+  requireApproval Boolean  @default(false)
+  enabled         Boolean  @default(true)
+  builtIn         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model KnowledgeBase {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  type        String
+  config      Json?
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  documents KnowledgeDocument[]
+  chunks    KnowledgeChunk[]
+}
+
+model KnowledgeDocument {
+  id              String   @id @default(cuid())
+  knowledgeBaseId String
+  title           String
+  content         String
+  sourceType      String
+  status          String   @default("uploaded")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id])
+}
+
+model KnowledgeChunk {
+  id              String   @id @default(cuid())
+  knowledgeBaseId String
+  documentId      String
+  chunkIndex      Int
+  content         String
+  metadata        Json?
+  embeddingRef    String?
+  createdAt       DateTime @default(now())
+
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id])
+}
+
+model AgentRun {
+  id             String   @id @default(cuid())
+  domainId       String
+  agentCode      String
+  source         String
+  userInput      String
+  formInput      Json?
+  promptSnapshot String?
+  knowledgeHits  Json?
+  output         Json?
+  status         String
+  error          String?
+  durationMs     Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  domain    Domain          @relation(fields: [domainId], references: [id])
+  toolCalls AgentToolCall[]
+  nodeRuns  WorkflowNodeRun[]
+}
+
+model AgentToolCall {
+  id         String   @id @default(cuid())
+  agentRunId String
+  toolCode   String
+  input      Json
+  output     Json?
+  status     String
+  durationMs Int?
+  error      String?
+  createdAt  DateTime @default(now())
+
+  agentRun AgentRun @relation(fields: [agentRunId], references: [id])
+}
+
+model ApprovalTask {
+  id         String   @id @default(cuid())
+  domainCode String
+  agentRunId String
+  title      String
+  reason     String
+  payload    Json
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model WorkflowDefinition {
+  id         String   @id @default(cuid())
+  domainCode String
+  name       String
+  code       String
+  type       String
+  version    Int
+  status     String   @default("draft")
+  definition Json
+  createdBy  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model WorkflowNodeRun {
+  id         String    @id @default(cuid())
+  agentRunId String
+  nodeId     String
+  nodeType   String
+  nodeName   String
+  input      Json?
+  output     Json?
+  status     String
+  durationMs Int?
+  error      String?
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  agentRun AgentRun @relation(fields: [agentRunId], references: [id])
+}
+
+model ConfigSnapshot {
+  id           String   @id @default(cuid())
+  domainCode   String
+  snapshotType String
+  version      Int
+  content      Json
+  changelog    String?
+  status       String   @default("published")
+  createdBy    String?
+  createdAt    DateTime @default(now())
+}
+
+model PromptVersion {
+  id        String   @id @default(cuid())
+  promptId  String
+  version   Int
+  content   String
+  variables Json?
+  status    String   @default("draft")
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  prompt Prompt @relation(fields: [promptId], references: [id])
+}
+
+model ToolCredentialRef {
+  id            String   @id @default(cuid())
+  toolCode      String
+  credentialKey String
+  environment   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model PublishRecord {
+  id           String   @id @default(cuid())
+  domainCode   String
+  targetType   String
+  snapshotId   String
+  environment  String
+  status       String
+  operatorId   String?
+  rollbackFrom String?
+  createdAt    DateTime @default(now())
+}
+
+model LlmProvider {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  apiKey    String
+  baseUrl   String
+  model     String   @default("gpt-4o")
+  enabled   Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
