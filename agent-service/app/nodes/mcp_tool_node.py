@@ -13,6 +13,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from langsmith import traceable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.state import AgentState
@@ -34,9 +35,19 @@ def _build_arguments(argument_map: dict[str, Any] | None, state: AgentState) -> 
 
 
 def mcp_tool_node(config: dict[str, Any], session: AsyncSession):
+    node_config = config.get("nodeConfig", config)
+
+    @traceable(
+        run_type="chain",
+        name="node:mcp_tool",
+        metadata={
+            "node_type": "mcp_tool",
+            "mcp_server_id": node_config.get("mcpServerId") or "",
+            "tool_name": node_config.get("toolName") or "",
+        },
+    )
     async def _run(state: AgentState) -> dict[str, Any]:
         start = time.time()
-        node_config = config.get("nodeConfig", config)
         server_id = node_config.get("mcpServerId") or ""
         tool_name = node_config.get("toolName") or ""
         output_key = node_config.get("outputKey") or tool_name or "mcp_tool"

@@ -34,6 +34,9 @@ class AgentRunResponse(BaseModel):
     structuredResult: dict[str, Any] | None = None
     timeline: list[dict[str, Any]] = []
     toolCalls: list[dict[str, Any]] = []
+    # 端到端透传 LangSmith trace 引用；前端用它跳转到对应 trace 树
+    traceProvider: str | None = None
+    traceRunId: str | None = None
 
 
 @router.post("/run")

@@ -91,7 +91,7 @@ export default function WorkflowsPage() {
     }
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => { void (async () => { await loadData(); })(); }, [loadData]);
 
   async function handleCreate() {
     if (!formName || !formCode || !formDomain) return;

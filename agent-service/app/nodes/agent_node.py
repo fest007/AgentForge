@@ -25,7 +25,7 @@ TOOL_COMPONENT_MAP: dict[str, str] = {
 
 async def _get_llm_config() -> dict[str, str]:
     try:
-        engine = create_async_engine(settings.database_url)
+        engine = create_async_engine(settings.agent_database_url)
         async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
         async with async_session() as session:
             result = await session.execute(
@@ -218,7 +218,7 @@ def agent_node_stream(config: dict[str, Any], session: AsyncSession | None = Non
             # 无 session 时回退：加载所有启用的 UI 工具（兼容旧调用方式）
             enable_tools = config.get("agentConfig", {}).get("enableTools", True)
             if enable_tools:
-                fallback_engine = create_async_engine(settings.database_url)
+                fallback_engine = create_async_engine(settings.agent_database_url)
                 fallback_session_maker = sessionmaker(fallback_engine, class_=AsyncSession, expire_on_commit=False)
                 async with fallback_session_maker() as fallback_session:
                     ui_tools = await _load_ui_tools_from_db(fallback_session)

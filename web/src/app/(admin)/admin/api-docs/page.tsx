@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface WorkflowSummary {
   id: string;
@@ -45,17 +45,17 @@ function resolveAgentApiBaseUrl(): string {
 
 export default function ApiDocsPage() {
   const [workflows, setWorkflows] = useState<WorkflowSummary[]>([]);
-  const [baseUrl, setBaseUrl] = useState<string>("https://your-host");
+  const baseUrl = useMemo(() => resolveAgentApiBaseUrl(), []);
 
   useEffect(() => {
-    setBaseUrl(resolveAgentApiBaseUrl());
-    fetch("/api/admin/workflows")
-      .then((r) => r.json())
-      .then((data) => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/admin/workflows");
+        const data = await res.json();
         const list = Array.isArray(data) ? data : [];
         setWorkflows(list.filter((w: WorkflowSummary) => w.apiEnabled && w.status === "published"));
-      })
-      .catch(() => {});
+      } catch { /* 静默失败 */ }
+    })();
   }, []);
 
   const curlRun = `curl -X POST ${baseUrl}/v1/workflows/<WORKFLOW_ID>/run \\

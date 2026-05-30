@@ -191,7 +191,7 @@ web/src/
 ```
 agent-service/app/
 ├── main.py              # FastAPI 入口，CORS 配置，启动时初始化 Checkpointer
-├── config.py            # 环境变量（DATABASE_URL, OPENAI_*）
+├── config.py            # 环境变量（AGENT_DATABASE_URL, OPENAI_*）
 ├── api/
 │   ├── agent_run.py     # /run, /run/stream, /runs/{id}/resume
 │   ├── domains.py       # 垂类查询
@@ -566,11 +566,12 @@ npx tsc --noEmit         # 类型检查
 ```
 
 **环境变量**（web/.env）：
-- `DATABASE_URL` — PostgreSQL 连接串
+- `DATABASE_URL` — PostgreSQL 连接串（Prisma 专用，`postgresql://` 前缀）
+- `AGENT_DATABASE_URL` — PostgreSQL 连接串（Agent Service 专用，`postgresql+asyncpg://` 前缀）
 - `AGENT_SERVICE_URL` — Agent 服务地址（默认 `http://localhost:8000`）
 
-**环境变量**（agent-service/.env）：
-- `DATABASE_URL` — 同一个 PostgreSQL（async 驱动）
+**环境变量**（agent-service 读取 web/.env）：
+- `AGENT_DATABASE_URL` — SQLAlchemy async 驱动连接串（区别于 Prisma 的 `DATABASE_URL`，驱动前缀不同）
 - `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL` — LLM 配置 fallback
 
 ---

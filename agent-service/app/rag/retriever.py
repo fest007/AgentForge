@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from langsmith import traceable
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,6 +39,11 @@ class Retriever:
         self.store: BaseVectorStore = Retriever._shared_store
         self.reranker = Reranker()
 
+    @traceable(
+        run_type="retriever",
+        name="rag_retrieve",
+        process_inputs=lambda d: {k: v for k, v in d.items() if k != "self"},
+    )
     async def retrieve(
         self,
         knowledge_base_ids: list[str],

@@ -36,15 +36,19 @@ interface AgentRunState {
   result: Record<string, unknown> | null;
   error: string | null;
   tokens: string;
+  /** LangSmith / Langfuse 等可观测平台的 provider 标识 */
+  traceProvider: string | null;
+  /** trace 平台上的运行 ID，配合 traceProvider 构建跳转链接 */
+  traceRunId: string | null;
 
-  startRun: (runId: string) => void;
+  startRun: (runId: string, traceProvider?: string | null, traceRunId?: string | null) => void;
   addTimelineItem: (item: TimelineItem) => void;
   updateCurrentNode: (nodeId: string) => void;
   addToolCall: (call: ToolCall) => void;
   updateLastToolCall: (update: Partial<ToolCall>) => void;
   appendToken: (token: string) => void;
   appendBlock: (block: Block) => void;
-  finishRun: (result: Record<string, unknown> | null) => void;
+  finishRun: (result: Record<string, unknown> | null, traceProvider?: string | null, traceRunId?: string | null) => void;
   failRun: (error: string) => void;
   reset: () => void;
 }
@@ -59,8 +63,10 @@ export const useAgentRunStore = create<AgentRunState>((set) => ({
   result: null,
   error: null,
   tokens: "",
+  traceProvider: null,
+  traceRunId: null,
 
-  startRun: (runId) =>
+  startRun: (runId, traceProvider = null, traceRunId = null) =>
     set({
       isRunning: true,
       runId,
@@ -71,6 +77,8 @@ export const useAgentRunStore = create<AgentRunState>((set) => ({
       result: null,
       error: null,
       tokens: "",
+      traceProvider: traceProvider ?? null,
+      traceRunId: traceRunId ?? null,
     }),
 
   addTimelineItem: (item) =>
@@ -96,7 +104,14 @@ export const useAgentRunStore = create<AgentRunState>((set) => ({
   appendBlock: (block) =>
     set((state) => ({ blocks: [...state.blocks, block] })),
 
-  finishRun: (result) => set({ isRunning: false, result }),
+  finishRun: (result, traceProvider, traceRunId) =>
+    set((state) => ({
+      isRunning: false,
+      result,
+      // done 事件可能带 trace 字段，合并进来（run_started 阶段可能已有值，done 的优先）
+      traceProvider: traceProvider ?? state.traceProvider,
+      traceRunId: traceRunId ?? state.traceRunId,
+    })),
 
   failRun: (error) => set({ isRunning: false, error }),
 
@@ -111,5 +126,7 @@ export const useAgentRunStore = create<AgentRunState>((set) => ({
       result: null,
       error: null,
       tokens: "",
+      traceProvider: null,
+      traceRunId: null,
     }),
 }));

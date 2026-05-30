@@ -6,10 +6,21 @@ import json
 import time
 from typing import Any
 
+from langsmith import traceable
+
 from app.core.state import AgentState
 
 
 def tool_node(config: dict[str, Any], session):
+    # tool_node 在 graph_builder/runtime 里直接传 node_config（无 nodeConfig 包裹）
+    @traceable(
+        run_type="chain",
+        name="node:tool",
+        metadata={
+            "node_type": "tool",
+            "tool_code": config.get("toolCode", "unknown"),
+        },
+    )
     async def _run(state: AgentState) -> dict[str, Any]:
         start = time.time()
         tool_code = config.get("toolCode", "unknown")

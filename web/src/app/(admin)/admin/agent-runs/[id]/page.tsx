@@ -33,6 +33,9 @@ interface RunDetail {
   createdAt: string;
   domain?: { name: string; code: string };
   toolCalls: ToolCall[];
+  traceProvider?: string | null;
+  traceRunId?: string | null;
+  traceUrl?: string | null;
 }
 
 const statusLabels: Record<string, string> = {
@@ -71,8 +74,19 @@ export default function AgentRunDetailPage() {
         </Link>
         <div className="flex-1">
           <h1 className="text-lg font-semibold text-foreground">运行详情</h1>
-          <p className="text-xs text-muted-foreground font-mono mt-0.5">Trace ID: {run.id}</p>
+          <p className="text-xs text-muted-foreground font-mono mt-0.5">Run ID: {run.id}</p>
         </div>
+        {run.traceUrl && (
+          <a
+            href={run.traceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+            title={`在 ${run.traceProvider} 查看完整 trace 树`}
+          >
+            在 {run.traceProvider} 查看 trace ↗
+          </a>
+        )}
         <Badge className={statusStyles[run.status] || "bg-zinc-100 text-zinc-600"}>
           {statusLabels[run.status] || run.status}
         </Badge>

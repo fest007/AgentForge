@@ -54,29 +54,32 @@ export function NodePropertiesPanel({ nodeId }: NodePropertiesPanelProps) {
 
   useEffect(() => {
     if (!node) return;
-    if (node.type === "agent" || node.type === "multi_agent") {
-      fetch("/api/admin/tools?category=business").then((r) => r.json()).then(setBusinessTools);
-      fetch("/api/admin/tools?category=ui_component").then((r) => r.json()).then(setUiTools);
-    }
-    if (node.type === "skill") {
-      fetch("/api/admin/skills")
-        .then((r) => r.json())
-        .then((data) => setSkills(Array.isArray(data) ? data : data?.items || []));
-      const map = (node.config?.inputMap as Record<string, unknown>) || {};
-      setInputMapText(JSON.stringify(map, null, 2));
-    }
-    if (node.type === "mcp_tool") {
-      fetch("/api/admin/mcp-servers")
-        .then((r) => r.json())
-        .then((data) => setMcpServers(Array.isArray(data) ? data : data?.items || []));
-      const args = (node.config?.argumentMap as Record<string, unknown>) || {};
-      setArgumentMapText(JSON.stringify(args, null, 2));
-    }
-    if (node.type === "rag") {
-      fetch("/api/admin/knowledge-bases")
-        .then((r) => r.json())
-        .then((data) => setKnowledgeBases(Array.isArray(data) ? data : data?.items || []));
-    }
+    void (async () => {
+      if (node.type === "agent" || node.type === "multi_agent") {
+        void fetch("/api/admin/tools?category=business").then((r) => r.json()).then(setBusinessTools);
+        void fetch("/api/admin/tools?category=ui_component").then((r) => r.json()).then(setUiTools);
+      }
+      if (node.type === "skill") {
+        void fetch("/api/admin/skills")
+          .then((r) => r.json())
+          .then((data) => setSkills(Array.isArray(data) ? data : data?.items || []));
+        const map = (node.config?.inputMap as Record<string, unknown>) || {};
+        setInputMapText(JSON.stringify(map, null, 2));
+      }
+      if (node.type === "mcp_tool") {
+        void fetch("/api/admin/mcp-servers")
+          .then((r) => r.json())
+          .then((data) => setMcpServers(Array.isArray(data) ? data : data?.items || []));
+        const args = (node.config?.argumentMap as Record<string, unknown>) || {};
+        setArgumentMapText(JSON.stringify(args, null, 2));
+      }
+      if (node.type === "rag") {
+        void fetch("/api/admin/knowledge-bases")
+          .then((r) => r.json())
+          .then((data) => setKnowledgeBases(Array.isArray(data) ? data : data?.items || []));
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- node.id/type are the intended triggers; node reference changes on every store update
   }, [node?.id, node?.type]);
 
   if (!node) {

@@ -142,12 +142,18 @@ model AgentRun {
   status         String
   error          String?
   durationMs     Int?
+  // LangSmith / Langfuse 等观测平台的 trace 引用；不绑死 vendor
+  // 名（避免再走 isPublished 那种漂移），URL 在 BFF 用 trace-link.ts 组装
+  traceProvider  String?
+  traceRunId     String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   domain    Domain          @relation(fields: [domainId], references: [id])
   toolCalls AgentToolCall[]
   nodeRuns  WorkflowNodeRun[]
+
+  @@index([traceProvider, traceRunId])
 }
 
 model AgentToolCall {

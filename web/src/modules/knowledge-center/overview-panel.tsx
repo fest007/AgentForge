@@ -13,12 +13,17 @@ export function OverviewPanel({ kb }: Props) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/admin/knowledge-bases/${kb.id}/stats`)
-      .then((r) => r.json())
-      .then((d) => setStats(d))
-      .catch(() => setStats(null))
-      .finally(() => setLoading(false));
+    void (async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/admin/knowledge-bases/${kb.id}/stats`);
+        setStats(await res.json());
+      } catch {
+        setStats(null);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [kb.id]);
 
   return (

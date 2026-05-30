@@ -94,6 +94,7 @@ async def run_workflow(
             user_input=body.userInput,
             form_input=body.formInput,
             source="external_api",
+            api_key_id=api_key["id"],
         )
     except HTTPException:
         raise
@@ -147,6 +148,7 @@ async def run_workflow_stream(
                 source="external_api",
                 conversation_history=body.conversationHistory,
                 thread_id=body.threadId,
+                api_key_id=api_key["id"],
             ):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
         except Exception as exc:  # noqa: BLE001

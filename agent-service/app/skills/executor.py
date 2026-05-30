@@ -7,6 +7,9 @@ definition 字段约定：
 - chain:    {"steps": [{"id": str, "type": "tool"|"prompt"|"knowledge_retrieval",
                         "config": dict}], "outputRef": str?}
 - workflow: {"workflowId": str}
+
+LangSmith：execute() 用 @traceable 暴露成 chain span；prompt 类 Skill 的
+LLM 调用走 ChatOpenAI（自动 trace），不再用裸 httpx 绕过 LangChain。
 """
 from __future__ import annotations
 
@@ -14,7 +17,9 @@ import re
 import time
 from typing import Any
 
-import httpx
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+from langsmith import traceable
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -68,6 +73,12 @@ class SkillExecutor:
         self.session = session
         self.registry = SkillRegistry(session)
 
+    @traceable(
+        run_type="chain",
+        name="skill_execute",
+        # 实例方法的 inputs 默认会带 self/session/registry，序列化时既脏又可能炸
+        process_inputs=lambda d: {k: v for k, v in d.items() if k != "self"},
+    )
     async def execute(
         self,
         skill_code_or_id: str,
@@ -248,23 +259,18 @@ class SkillExecutor:
     # ------------------------------------------------------------------
 
     async def _call_llm(self, model: str, prompt: str, temperature: float) -> str:
+        # 用 ChatOpenAI 而不是裸 httpx：让 LangSmith 自动捕获这次 LLM 调用，
+        # 在 Skill trace 树下能看到完整 prompt / response / token 用量
         api_key = getattr(settings, "openai_api_key", "") or ""
-        base_url = getattr(settings, "openai_base_url", "") or "https://api.openai.com/v1"
+        base_url = getattr(settings, "openai_base_url", "") or None
         if not api_key:
             return "[LLM 未配置 API key，返回占位输出] " + prompt[:200]
-        payload = {
-            "model": model,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": temperature,
-        }
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        }
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(
-                f"{base_url}/chat/completions", json=payload, headers=headers
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        return data["choices"][0]["message"]["content"]
+        llm = ChatOpenAI(
+            model=model,
+            temperature=temperature,
+            api_key=api_key,
+            base_url=base_url,
+        )
+        response = await llm.ainvoke([HumanMessage(content=prompt)])
+        content = response.content
+        return content if isinstance(content, str) else str(content)

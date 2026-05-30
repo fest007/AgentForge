@@ -95,10 +95,14 @@ export default function ApiKeysPage() {
   }, []);
 
   useEffect(() => {
-    fetchKeys();
-    fetch("/api/admin/workflows").then((r) => r.json()).then((data) => {
-      setWorkflows(Array.isArray(data) ? data : []);
-    }).catch(() => {});
+    void (async () => {
+      await fetchKeys();
+      try {
+        const res = await fetch("/api/admin/workflows");
+        const data = await res.json();
+        setWorkflows(Array.isArray(data) ? data : []);
+      } catch { /* 静默失败 */ }
+    })();
   }, [fetchKeys]);
   function openCreate() {
     setEditing(null);

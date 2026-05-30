@@ -24,6 +24,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useWorkflowStore } from "@/stores/workflow-store";
+import type { WorkflowNode } from "@/schemas/workflow.schema";
 import { AgentFlowNode } from "./nodes/agent-flow-node";
 import { RagFlowNode } from "./nodes/rag-flow-node";
 import { ToolFlowNode } from "./nodes/tool-flow-node";
@@ -86,7 +87,7 @@ function InnerCanvas({ onNodeSelect }: WorkflowCanvasProps) {
   const { getViewport } = useReactFlow();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const getViewportRef = useRef(getViewport);
-  getViewportRef.current = getViewport;
+  useEffect(() => { getViewportRef.current = getViewport; });
 
   const initialNodes = storeNodesToFlow(useWorkflowStore.getState().nodes);
   const initialEdges = storeEdgesToFlow(useWorkflowStore.getState().edges);
@@ -191,7 +192,7 @@ function InnerCanvas({ onNodeSelect }: WorkflowCanvasProps) {
 
       useWorkflowStore.getState().addNode({
         id: generateNodeId(nodeType),
-        type: nodeType as any,
+        type: nodeType as WorkflowNode["type"],
         name: nodeLabel || nodeType,
         position,
         config: {},
@@ -243,7 +244,7 @@ function InnerCanvas({ onNodeSelect }: WorkflowCanvasProps) {
 
       useWorkflowStore.getState().addNode({
         id: generateNodeId(pendingNode.type),
-        type: pendingNode.type as any,
+        type: pendingNode.type as WorkflowNode["type"],
         name: pendingNode.label,
         position,
         config: {},

@@ -11,6 +11,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any
 
+from langsmith import traceable
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -133,6 +134,11 @@ class McpRegistry:
             )
             raise
 
+    @traceable(
+        run_type="tool",
+        name="mcp_call_tool",
+        process_inputs=lambda d: {k: v for k, v in d.items() if k != "self"},
+    )
     async def call_tool(
         self,
         code_or_id: str,

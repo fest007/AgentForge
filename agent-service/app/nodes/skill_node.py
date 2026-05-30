@@ -15,6 +15,7 @@ import re
 import time
 from typing import Any
 
+from langsmith import traceable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.state import AgentState
@@ -82,9 +83,19 @@ def _build_skill_input(input_map: dict[str, Any] | None, state: AgentState) -> d
 
 
 def skill_node(config: dict[str, Any], session: AsyncSession):
+    node_config = config.get("nodeConfig", config)
+
+    @traceable(
+        run_type="chain",
+        name="node:skill",
+        metadata={
+            "node_type": "skill",
+            "skill_code": node_config.get("skillCode") or "",
+            "node_name": node_config.get("name") or f"Skill: {node_config.get('skillCode') or ''}",
+        },
+    )
     async def _run(state: AgentState) -> dict[str, Any]:
         start = time.time()
-        node_config = config.get("nodeConfig", config)
         skill_code = node_config.get("skillCode") or ""
         output_key = node_config.get("outputKey") or skill_code or "skill"
 

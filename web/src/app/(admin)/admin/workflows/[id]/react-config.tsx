@@ -28,7 +28,7 @@ interface ReactConfigPanelProps {
   onChange: (config: Record<string, unknown>) => void;
 }
 
-export function ReactConfigPanel({ definition, domainCode, onChange }: ReactConfigPanelProps) {
+export function ReactConfigPanel({ definition, onChange }: ReactConfigPanelProps) {
   const [tools, setTools] = useState<Tool[]>([]);
   const [knowledgeBases, setKnowledgeBases] = useState<KnowledgeBase[]>([]);
   const [loadingTools, setLoadingTools] = useState(true);
@@ -87,7 +87,7 @@ export function ReactConfigPanel({ definition, domainCode, onChange }: ReactConf
           {loadingTools ? (
             <p className="text-sm text-muted-foreground">加载中...</p>
           ) : tools.length === 0 ? (
-            <p className="text-sm text-muted-foreground">暂无可用工具，请先在"工具管理"中创建工具。</p>
+            <p className="text-sm text-muted-foreground">暂无可用工具，请先在&quot;工具管理&quot;中创建工具。</p>
           ) : (
             <div className="space-y-2">
               {tools.filter(t => t.enabled).map((tool) => (
@@ -124,7 +124,7 @@ export function ReactConfigPanel({ definition, domainCode, onChange }: ReactConf
           {loadingKBs ? (
             <p className="text-sm text-muted-foreground">加载中...</p>
           ) : knowledgeBases.length === 0 ? (
-            <p className="text-sm text-muted-foreground">暂无知识库，请先在"知识库管理"中创建。</p>
+            <p className="text-sm text-muted-foreground">暂无知识库，请先在&quot;知识库管理&quot;中创建。</p>
           ) : (
             <div className="space-y-2">
               {knowledgeBases.map((kb) => (

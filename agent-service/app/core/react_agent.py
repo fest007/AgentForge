@@ -120,7 +120,7 @@ async def _get_llm_config() -> dict[str, str]:
     from sqlalchemy.orm import sessionmaker
 
     try:
-        engine = create_async_engine(settings.database_url)
+        engine = create_async_engine(settings.agent_database_url)
         async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
         async with async_session() as session:
             result = await session.execute(

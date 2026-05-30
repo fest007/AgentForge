@@ -69,6 +69,7 @@ export default function ToolsPage() {
     setSubmitting(false);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- edit dialog infrastructure exists but trigger button not yet wired
   function openEdit(tool: ToolItem) {
     setEditTool(tool);
     setForm({ name: tool.name, code: tool.code, type: tool.type, description: tool.description || "", riskLevel: tool.riskLevel });

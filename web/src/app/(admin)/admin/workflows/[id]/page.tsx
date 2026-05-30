@@ -16,6 +16,7 @@ import { WorkflowCanvas } from "@/modules/workflow-builder/workflow-canvas";
 import { NodePalette } from "@/modules/workflow-builder/node-palette";
 import { NodePropertiesPanel } from "@/modules/workflow-builder/node-properties-panel";
 import { ReactConfigPanel } from "./react-config";
+import type { WorkflowDefinition } from "@/schemas/workflow.schema";
 
 interface WorkflowData {
   id: string;
@@ -26,7 +27,7 @@ interface WorkflowData {
   version: number;
   status: string;
   apiEnabled?: boolean;
-  definition: any;
+  definition: WorkflowDefinition;
   createdAt: string;
   updatedAt: string;
 }

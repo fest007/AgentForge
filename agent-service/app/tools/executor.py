@@ -13,6 +13,7 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import httpx
+from langsmith import traceable
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +25,11 @@ class ToolExecutor:
         self.session = session
         self.registry = ToolRegistry(session)
 
+    @traceable(
+        run_type="tool",
+        name="tool_execute",
+        process_inputs=lambda d: {k: v for k, v in d.items() if k != "self"},
+    )
     async def execute(self, tool_code: str, input_data: dict[str, Any]) -> dict[str, Any]:
         tool = await self.registry.get_tool(tool_code)
         if not tool:

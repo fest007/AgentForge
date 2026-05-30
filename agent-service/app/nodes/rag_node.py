@@ -13,6 +13,7 @@ Workflow 模式中的检索步骤：根据用户输入从指定知识库检索�
 import time
 from typing import Any
 
+from langsmith import traceable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.state import AgentState
@@ -20,9 +21,20 @@ from app.rag.retriever import Retriever
 
 
 def rag_node(config: dict[str, Any], session: AsyncSession):
+    # node_config 在 closure 里只读取一次；@traceable 装饰内层 _run（不是工厂），
+    # 不然只会 trace「创建 closure」而非节点执行。
+    node_config = config.get("nodeConfig", config)
+
+    @traceable(
+        run_type="chain",
+        name="node:rag",
+        metadata={
+            "node_type": "rag",
+            "node_name": node_config.get("name", "Knowledge Retrieval"),
+        },
+    )
     async def _run(state: AgentState) -> dict[str, Any]:
         start = time.time()
-        node_config = config.get("nodeConfig", config)
 
         kb_ids: list[str] = node_config.get("knowledgeBaseIds", []) or []
         top_k = int(node_config.get("topK", 5))

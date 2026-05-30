@@ -22,6 +22,8 @@ interface RunItem {
   durationMs: number | null;
   createdAt: string;
   domain?: { name: string; code: string };
+  traceProvider?: string | null;
+  traceUrl?: string | null;
 }
 
 const statusLabels: Record<string, string> = {
@@ -67,17 +69,18 @@ export default function AgentRunsPage() {
               <TableHead>状态</TableHead>
               <TableHead>耗时</TableHead>
               <TableHead>时间</TableHead>
+              <TableHead>Trace</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">加载中...</TableCell>
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">加载中...</TableCell>
               </TableRow>
             )}
             {!loading && runs.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">暂无运行记录。在前台运行 Agent 后，记录将显示在这里。</TableCell>
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">暂无运行记录。在前台运行 Agent 后，记录将显示在这里。</TableCell>
               </TableRow>
             )}
             {runs.map((run) => (
@@ -95,6 +98,22 @@ export default function AgentRunsPage() {
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {new Date(run.createdAt).toLocaleString("zh-CN")}
+                </TableCell>
+                <TableCell>
+                  {run.traceUrl ? (
+                    <a
+                      href={run.traceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs text-blue-600 hover:underline whitespace-nowrap"
+                      title={`在 ${run.traceProvider} 查看 trace`}
+                    >
+                      查看 ↗
+                    </a>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">-</span>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

@@ -37,7 +37,7 @@ export function DocumentsPanel({ kbId, onChanged }: Props) {
   }, [kbId]);
 
   useEffect(() => {
-    void refresh();
+    void (async () => { await refresh(); })();
   }, [refresh]);
 
   return (

@@ -12,7 +12,7 @@ from app.config import settings
 
 def _get_postgres_conn_string() -> str:
     """将 SQLAlchemy async URL 转为 psycopg 格式的连接串"""
-    url = settings.database_url
+    url = settings.agent_database_url
     # postgresql+asyncpg://... → postgresql://...
     if "+asyncpg" in url:
         url = url.replace("+asyncpg", "")

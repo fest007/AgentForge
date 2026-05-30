@@ -142,7 +142,7 @@ export default function McpServersPage() {
     setLoaded(true);
   }, []);
 
-  useEffect(() => { loadServers(); }, [loadServers]);
+  useEffect(() => { void (async () => { await loadServers(); })(); }, [loadServers]);
 
   function openCreate() {
     setEditingId(null);

@@ -219,7 +219,7 @@ export default function DomainDetailPage() {
           <Card className="mt-4">
             <CardHeader><CardTitle>工具配置</CardTitle></CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">此垂类关联的工具列表。可在"工具管理"中配置工具后在此处启用。</p>
+              <p className="text-sm text-muted-foreground">此垂类关联的工具列表。可在&quot;工具管理&quot;中配置工具后在此处启用。</p>
             </CardContent>
           </Card>
         </TabsContent>

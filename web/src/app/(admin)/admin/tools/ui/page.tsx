@@ -43,9 +43,12 @@ export default function UIToolsPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    fetch("/api/admin/tools?category=ui_component")
-      .then((r) => r.json())
-      .then(setTools);
+    void (async () => {
+      try {
+        const res = await fetch("/api/admin/tools?category=ui_component");
+        setTools(await res.json());
+      } catch { /* 静默失败 */ }
+    })();
   }, []);
 
   async function handleCreate() {

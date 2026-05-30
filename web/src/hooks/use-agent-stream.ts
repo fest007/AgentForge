@@ -116,7 +116,11 @@ export function useAgentStream() {
 function handleEvent(event: Record<string, unknown>, store: ReturnType<typeof useAgentRunStore.getState>) {
   switch (event.type) {
     case "run_started":
-      store.startRun(event.runId as string);
+      store.startRun(
+        event.runId as string,
+        (event.traceProvider as string) ?? null,
+        (event.traceRunId as string) ?? null,
+      );
       break;
     case "node_started":
       store.updateCurrentNode(event.nodeId as string);
@@ -177,7 +181,11 @@ function handleEvent(event: Record<string, unknown>, store: ReturnType<typeof us
       });
       break;
     case "done":
-      store.finishRun({ runId: event.runId, status: event.status, durationMs: event.durationMs } as Record<string, unknown>);
+      store.finishRun(
+        { runId: event.runId, status: event.status, durationMs: event.durationMs } as Record<string, unknown>,
+        (event.traceProvider as string) ?? null,
+        (event.traceRunId as string) ?? null,
+      );
       break;
     case "run_finished":
       store.finishRun((event.result as Record<string, unknown>) || null);

@@ -114,6 +114,28 @@ cd AgentForge
 ./scripts/stop-all.sh    # 清 :3000 / :8000 端口 + docker compose down
 ```
 
+### 6. 配置 LangSmith 可观测（可选）
+
+Agent Service 的 ReAct / Workflow / Skill / Tool / RAG 全链路支持 LangSmith trace。留空或 `LANGSMITH_TRACING=false` 可彻底关闭，业务逻辑不受影响。
+
+```bash
+# 交互式配置（引导输入 API Key、项目名、采样率、跳转链接）
+./scripts/setup-langsmith.sh
+
+# 查看当前状态
+./scripts/setup-langsmith.sh --status
+
+# 关闭
+./scripts/setup-langsmith.sh --disable
+
+# 配置后重启 agent-service 生效
+./scripts/start-agent.sh
+```
+
+配置完成后，`start-agent.sh` 启动时会显示 LangSmith 状态和控制台地址。后台管理的「运行日志」页面可直接跳转到 LangSmith 查看完整执行链路。
+
+自托管 LangSmith 用户只需把 `LANGSMITH_WEB_URL` 改成你的域名，脚本和后台跳转链接会自动跟随。
+
 ## 项目结构
 
 ```
@@ -153,7 +175,8 @@ AgentForge/
 
 | 变量 | 说明 | 默认值 |
 |------|------|--------|
-| `DATABASE_URL` | PostgreSQL 连接串 | `postgresql://agentforge:agentforge123@localhost:5432/agentforge` |
+| `DATABASE_URL` | PostgreSQL 连接串（**Prisma / Web 专用**，`postgresql://` 前缀） | `postgresql://agentforge:agentforge123@localhost:5432/agentforge` |
+| `AGENT_DATABASE_URL` | PostgreSQL 连接串（**Agent Service / SQLAlchemy 专用**，`postgresql+asyncpg://` 前缀）。两者指向同一实例但驱动前缀不同，只改一个会导致 Web 或 Agent Service 连错库 | `postgresql+asyncpg://agentforge:agentforge123@localhost:5432/agentforge` |
 | `REDIS_URL` | Redis 连接串 | `redis://localhost:6379` |
 | `AGENT_SERVICE_URL` | Agent Service 地址 | `http://localhost:8000` |
 | `OPENAI_API_KEY` | LLM API Key | - |
@@ -163,6 +186,12 @@ AgentForge/
 | `ADMIN_PASSWORD` | 管理后台密码（占位会被拒绝） | setup-env.sh 自动生成 |
 | `ADMIN_SESSION_SECRET` | Session HMAC 密钥（≥32 字符） | setup-env.sh 自动生成 |
 | `NEXT_PUBLIC_AGENT_API_BASE_URL` | API 文档展示的 base URL，覆盖默认 `:8000` 推断 | - |
+| `LANGSMITH_TRACING` | LangSmith 可观测开关，需 `true` 才上报 | `false` |
+| `LANGSMITH_API_KEY` | LangSmith API Key | - |
+| `LANGSMITH_PROJECT` | LangSmith 项目名 | `agentforge-dev` |
+| `LANGSMITH_WORKSPACE_ID` | 多 workspace key 必填，单 workspace 留空 | - |
+| `LANGSMITH_SAMPLING_RATE` | 采样率 `0.0-1.0`，高 QPS 可降到 `0.1` 控制成本 | `1.0` |
+| `LANGSMITH_WEB_URL` / `LANGSMITH_ORG_ID` / `LANGSMITH_PROJECT_ID` | 后台「在 LangSmith 查看」跳转 URL 拼接所需 | - |
 
 ## 脚本一览
 
@@ -171,8 +200,9 @@ AgentForge/
 | `scripts/setup.sh` | 一键完整初始化（docker + env + 依赖 + 迁移 + 种子） |
 | `scripts/setup-env.sh [--gen-password]` | 幂等准备 `web/.env`；带 flag 时自动生成强密码 |
 | `scripts/setup-db.sh` | 单跑数据库迁移 + 种子 |
+| `scripts/setup-langsmith.sh [--status\|--disable]` | 交互式配置 LangSmith 可观测（API Key / 项目 / 采样率 / 跳转链接） |
 | `scripts/start-infra.sh` | 启动 PostgreSQL + Redis 容器 |
-| `scripts/start-agent.sh` | 启动 FastAPI Agent Service（:8000） |
+| `scripts/start-agent.sh` | 启动 FastAPI Agent Service（:8000），启动时显示 LangSmith 状态 |
 | `scripts/start-web.sh` | 启动 Next.js Web（:3000），`migrate deploy` 失败 fail-fast |
 | `scripts/stop-all.sh` | 优雅终止 :3000 / :8000，再 `docker compose down` |
 

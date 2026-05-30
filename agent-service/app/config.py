@@ -3,7 +3,9 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # 数据库与缓存
-    database_url: str = "postgresql+asyncpg://agentforge:agentforge123@localhost:5432/agentforge"
+    # 使用 AGENT_DATABASE_URL 避免与 web/.env 中 Prisma 的 DATABASE_URL 冲突
+    # Prisma 需要 postgresql://，SQLAlchemy async 需要 postgresql+asyncpg://
+    agent_database_url: str = "postgresql+asyncpg://agentforge:agentforge123@localhost:5432/agentforge"
     redis_url: str = "redis://localhost:6379"
 
     # LLM 配置

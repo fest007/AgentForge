@@ -126,7 +126,7 @@ export default function SkillsPage() {
   }, [filterCategory, filterType]);
 
   useEffect(() => {
-    loadSkills();
+    void (async () => { await loadSkills(); })();
   }, [loadSkills]);
 
   const categories = useMemo(() => {

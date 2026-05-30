@@ -29,7 +29,6 @@ interface ToolDetail {
 }
 
 const typeLabels: Record<string, string> = { http_api: "HTTP API", database_query: "数据库查询", function: "函数", mock: "Mock", ui_component: "UI 组件" };
-const riskLabels: Record<string, string> = { low: "低", medium: "中", high: "高" };
 
 export default function ToolDetailPage() {
   const params = useParams();
@@ -61,9 +60,10 @@ export default function ToolDetailPage() {
   const [execResult, setExecResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    fetch(`/api/admin/tools/${id}`)
-      .then((r) => r.json())
-      .then((data: ToolDetail) => {
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/tools/${id}`);
+        const data: ToolDetail = await res.json();
         setTool(data);
         setName(data.name);
         setDescription(data.description || "");
@@ -76,8 +76,10 @@ export default function ToolDetailPage() {
         const cfg = data.config || {};
         setApiKey((cfg as Record<string, string>).apiKey || "");
         setApiKeyUrl((cfg as Record<string, string>).apiKeyUrl || "");
-      })
-      .finally(() => setLoading(false));
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [id]);
 
   async function handleSaveBasic() {

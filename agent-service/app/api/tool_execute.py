@@ -22,7 +22,7 @@ class ToolExecuteRequest(BaseModel):
 
 @router.post("/execute")
 async def execute_tool(request: ToolExecuteRequest):
-    engine = create_async_engine(settings.database_url)
+    engine = create_async_engine(settings.agent_database_url)
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with async_session() as session:
         executor = ToolExecutor(session)

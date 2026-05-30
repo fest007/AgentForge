@@ -18,6 +18,9 @@ dependencies = [
     "langchain>=0.3.0",
     "langchain-openai>=0.2.0",
     "langchain-community>=0.3.0",
+    # 显式依赖：虽然是 langchain 的传递依赖，业务代码里直接 import 它（runtime/_begin_trace 等），
+    # 显式列出避免上游 langchain 升级时悄悄换版本
+    "langsmith>=0.1.50",
     "redis>=5.0",
     "httpx>=0.27.0",
     "jinja2>=3.1.0",

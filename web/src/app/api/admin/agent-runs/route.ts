@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { buildTraceUrl } from "@/lib/trace-link";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
     if (domainId) where.domainId = domainId;
     if (status) where.status = status;
 
-    const [runs, total] = await Promise.all([
+    const [rows, total] = await Promise.all([
       prisma.agentRun.findMany({
         where,
         orderBy: { createdAt: "desc" },
@@ -24,7 +25,13 @@ export async function GET(request: NextRequest) {
       prisma.agentRun.count({ where }),
     ]);
 
-    return NextResponse.json({ data: runs, total, limit, offset });
+    // 把 LangSmith trace URL 直接组装在 BFF 返回里，前端无需 N+1 查询
+    const data = rows.map((r) => ({
+      ...r,
+      traceUrl: buildTraceUrl(r.traceProvider, r.traceRunId),
+    }));
+
+    return NextResponse.json({ data, total, limit, offset });
   } catch (error) {
     console.error("Failed to fetch agent runs:", error);
     return NextResponse.json(
