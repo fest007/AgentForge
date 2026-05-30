@@ -74,14 +74,35 @@
 
 ## 环境变量
 
-项目根目录的 `.env.example` 包含所有配置项。首次运行 `setup-db.sh` 时会自动复制为 `web/.env`。
+项目根目录的 `.env.example` 包含所有配置项。`setup-db.sh` 会先调
+`scripts/setup-env.sh` 完成 bootstrap：
+- 不存在 `web/.env` → 从 `.env.example` 复制
+- 已存在但缺少新变量 → 从 `.env.example` 追加（迁移老仓库用）
+- `ADMIN_SESSION_SECRET` 仍是占位 → 自动 `openssl` 生成 64 字符 hex
+- `ADMIN_PASSWORD` 仍是占位 → 仅警告，要求人手改成强密码
 
-如需接入真实 LLM，修改 `web/.env` 中的：
+启动 web 前务必至少改完这两类：
 
 ```
+# LLM（按需）
 OPENAI_API_KEY=sk-your-real-key
 OPENAI_BASE_URL=https://api.openai.com/v1
+
+# 管理后台鉴权（必填；占位会被 admin-auth 主动拒绝，登录返回 500）
+ADMIN_PASSWORD=<你自己的强密码>
+# ADMIN_SESSION_SECRET 通常由 setup-env.sh 生成；手填则需 openssl rand -hex 32
 ```
+
+### 升级老环境（已经在跑、`/api/admin/auth/login` 返回 500）
+
+最常见原因是 `web/.env` 早于鉴权改动，没有这两个变量。一行命令即可补齐：
+
+```bash
+./scripts/setup-env.sh
+```
+
+它只会幂等地追加缺失变量并自动生成 session secret，不会动你已有的 OPENAI / DB 配置。
+完成后再编辑 `web/.env` 把 `ADMIN_PASSWORD` 改成自己的强密码，重启 `start-web.sh` 即可。
 
 ## 访问地址
 

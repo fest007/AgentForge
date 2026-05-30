@@ -21,16 +21,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-
-interface KBItem {
-  id: string;
-  name: string;
-  code: string;
-  description?: string;
-  type: string;
-  _count?: { documents: number };
-  createdAt: string;
-}
+import { KBDetailTabs } from "@/modules/knowledge-center/kb-detail-tabs";
+import type { KBItem } from "@/modules/knowledge-center/types";
 
 const typeStyles: Record<string, string> = {
   FAQ: "bg-blue-100 text-blue-800",
@@ -46,6 +38,15 @@ export default function KnowledgeBasesPage() {
   const [selected, setSelected] = useState<KBItem | null>(null);
   const [form, setForm] = useState({ name: "", code: "", type: "FAQ", description: "" });
   const [submitting, setSubmitting] = useState(false);
+
+  async function refreshList() {
+    const list: KBItem[] = await fetch("/api/admin/knowledge-bases").then(r => r.json());
+    setItems(list);
+    if (selected) {
+      const updated = list.find(k => k.id === selected.id);
+      if (updated) setSelected(updated);
+    }
+  }
 
   useEffect(() => {
     fetch("/api/admin/knowledge-bases").then(r => r.json()).then(setItems);
@@ -146,20 +147,12 @@ export default function KnowledgeBasesPage() {
       </Dialog>
 
       <Sheet open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <SheetContent>
+        <SheetContent className="sm:max-w-2xl w-full overflow-y-auto">
           <SheetHeader>
             <SheetTitle>{selected?.name}</SheetTitle>
           </SheetHeader>
-          <div className="p-4 space-y-4">
-            <div className="text-sm space-y-2">
-              <div><span className="text-muted-foreground">编码：</span>{selected?.code}</div>
-              <div><span className="text-muted-foreground">类型：</span>{typeLabels[selected?.type || ""] || selected?.type}</div>
-              {selected?.description && <div><span className="text-muted-foreground">描述：</span>{selected.description}</div>}
-              <div><span className="text-muted-foreground">文档数：</span>{selected?._count?.documents ?? 0}</div>
-            </div>
-            <div className="border-t pt-4">
-              <p className="text-sm text-muted-foreground">文档上传和管理功能开发中。</p>
-            </div>
+          <div className="p-4">
+            {selected && <KBDetailTabs kb={selected} onChanged={refreshList} />}
           </div>
         </SheetContent>
       </Sheet>

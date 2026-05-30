@@ -118,14 +118,19 @@ export default function AgentRunPage() {
       }
 
       const decoder = new TextDecoder()
+      // SSE 必须跨 read() 维护 buffer：data: {...} 可能被 TCP/HTTP chunk 从中间切开，
+      // 上一块的尾部留在 buffer 里和下一块拼回来再按 \n 切，最后一段未完成的行
+      // 继续留作下次 buffer。同仓 use-agent-stream.ts 用的就是这个写法。
+      let buffer = ""
       let mdContent = ""
 
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
 
-        const chunk = decoder.decode(value, { stream: true })
-        const lines = chunk.split("\n")
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split("\n")
+        buffer = lines.pop() || ""
 
         for (const line of lines) {
           if (!line.startsWith("data: ")) continue

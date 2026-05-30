@@ -24,6 +24,8 @@ const nodeCategories = [
       { type: "multi_agent", label: "多 Agent 协作", color: "bg-purple-500" },
       { type: "rag", label: "知识检索", color: "bg-blue-500" },
       { type: "tool", label: "工具调用", color: "bg-emerald-500" },
+      { type: "skill", label: "技能调用", color: "bg-fuchsia-500" },
+      { type: "mcp_tool", label: "MCP 工具", color: "bg-teal-500" },
       { type: "transform", label: "数据转换", color: "bg-cyan-500" },
     ],
   },

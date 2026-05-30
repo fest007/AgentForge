@@ -48,3 +48,6 @@ next-env.d.ts
 .vercel
 agent_forge_plan.md
 .claude/
+
+# Agent Service 运行时落盘（chromadb 向量库等）
+agent-service/data/

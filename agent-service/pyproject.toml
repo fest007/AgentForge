@@ -23,6 +23,13 @@ dependencies = [
     "jinja2>=3.1.0",
     "python-multipart>=0.0.9",
     "sse-starlette>=2.0",
+    # RAG 向量存储
+    "chromadb>=0.5.0",
+    "qdrant-client>=1.10.0",
+    # 文档解析
+    "pypdf>=5.0.0",
+    "python-docx>=1.1.0",
+    "chardet>=5.2.0",
 ]
 
 [project.optional-dependencies]
@@ -31,3 +38,14 @@ dev = [
     "pytest-asyncio>=0.23",
     "ruff>=0.5.0",
 ]
+
+# 显式告诉 setuptools 只把 app/ 当包。
+# 不加这段会触发 flat-layout 自动发现，把 data/（chromadb 运行时落盘的向量库）
+# 也识别成顶级包，构建时报 "Multiple top-level packages discovered: ['app', 'data']" 拒绝继续。
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["data*", "tests*", "venv*", ".venv*"]

@@ -36,6 +36,9 @@ export async function PUT(
         ...(body.status !== undefined && { status: body.status }),
         ...(body.type !== undefined && { type: body.type }),
         ...(body.version !== undefined && { version: body.version }),
+        ...(body.apiEnabled !== undefined && { apiEnabled: body.apiEnabled }),
+        ...(body.inputSchema !== undefined && { inputSchema: body.inputSchema }),
+        ...(body.outputSchema !== undefined && { outputSchema: body.outputSchema }),
       },
     });
     return NextResponse.json(workflow);

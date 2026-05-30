@@ -31,12 +31,16 @@ import { ConditionFlowNode } from "./nodes/condition-flow-node";
 import { ApprovalFlowNode } from "./nodes/approval-flow-node";
 import { StartEndFlowNode } from "./nodes/start-end-flow-node";
 import { OutputFlowNode } from "./nodes/output-flow-node";
+import { SkillFlowNode } from "./nodes/skill-flow-node";
+import { McpToolFlowNode } from "./nodes/mcp-flow-node";
 
 const nodeTypes: NodeTypes = {
   agent: AgentFlowNode,
   multi_agent: AgentFlowNode,
   rag: RagFlowNode,
   tool: ToolFlowNode,
+  skill: SkillFlowNode,
+  mcp_tool: McpToolFlowNode,
   condition: ConditionFlowNode,
   approval: ApprovalFlowNode,
   start: StartEndFlowNode,
@@ -119,19 +123,29 @@ function InnerCanvas({ onNodeSelect }: WorkflowCanvasProps) {
   useEffect(() => {
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     syncTimerRef.current = setTimeout(() => {
-      syncingRef.current = true;
       const store = useWorkflowStore.getState();
+      // 必须用「内容是否变化」判断，不能用 updated !== store.nodes：
+      // .map() 永远返回新数组引用，恒为真 → 任何 rfNodes 变化（包括只是选中态）
+      // 都会触发 setNodes，把 isDirty 误标成 true。刚加载的工作流页面顶部立刻
+      // 出现"未保存"就是这条路径。
+      let changed = false;
       const updated = store.nodes.map((sn) => {
         const rfNode = rfNodes.find((n) => n.id === sn.id);
-        if (rfNode && (rfNode.position.x !== sn.position.x || rfNode.position.y !== sn.position.y)) {
+        if (
+          rfNode &&
+          (rfNode.position.x !== sn.position.x ||
+            rfNode.position.y !== sn.position.y)
+        ) {
+          changed = true;
           return { ...sn, position: rfNode.position };
         }
         return sn;
       });
-      if (updated !== store.nodes) {
+      if (changed) {
+        syncingRef.current = true;
         store.setNodes(updated);
+        syncingRef.current = false;
       }
-      syncingRef.current = false;
     }, 200);
     return () => { if (syncTimerRef.current) clearTimeout(syncTimerRef.current); };
   }, [rfNodes]);
@@ -277,8 +291,11 @@ function InnerCanvas({ onNodeSelect }: WorkflowCanvasProps) {
           nodeColor={(node) => {
             const colors: Record<string, string> = {
               agent: "#a855f7",
+              multi_agent: "#a855f7",
               rag: "#3b82f6",
               tool: "#10b981",
+              skill: "#d946ef",
+              mcp_tool: "#14b8a6",
               condition: "#f59e0b",
               approval: "#f97316",
               start: "#6b7280",

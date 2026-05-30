@@ -62,7 +62,11 @@
       "tools": "Business Tools",
       "uiTools": "UI Tools",
       "knowledgeBases": "Knowledge Bases",
+      "skills": "Skills",
+      "mcpServers": "MCP",
       "workflows": "Workflows",
+      "apiKeys": "API Keys",
+      "apiDocs": "API Docs",
       "approvals": "Approvals",
       "agentRuns": "Agent Runs",
       "llmProviders": "LLM Providers"
@@ -121,6 +125,38 @@
       "testConnection": "Test Connection",
       "connectionSuccess": "Connection successful",
       "connectionFailed": "Connection failed"
+    },
+    "skills": {
+      "title": "Skills",
+      "subtitle": "Bundle prompts / tools / knowledge retrieval / workflows into reusable capabilities",
+      "create": "New Skill",
+      "type": "Type",
+      "category": "Category",
+      "definition": "Definition",
+      "test": "Test"
+    },
+    "mcpServers": {
+      "title": "MCP Servers",
+      "subtitle": "Connect Model Context Protocol servers; auto-discover tools / resources / prompts",
+      "create": "Add MCP Server",
+      "transport": "Transport",
+      "status": "Status",
+      "discover": "Refresh Tools",
+      "test": "Test Connection"
+    },
+    "apiKeys": {
+      "title": "API Keys",
+      "subtitle": "Issue API keys for external systems; control workflow execution scopes and rate limits",
+      "create": "Issue New Key",
+      "scopes": "Scopes",
+      "rateLimit": "Rate Limit",
+      "expiresAt": "Expires At",
+      "lastUsedAt": "Last Used",
+      "revoke": "Revoke"
+    },
+    "apiDocs": {
+      "title": "External API Docs",
+      "subtitle": "Workflow execution API reference for external systems"
     }
   },
   "domains": {

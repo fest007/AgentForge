@@ -1,165 +1,182 @@
 # AgentForge
 
-可视化 AI Agent 构建平台，支持工作流编排、工具管理、知识库、提示词管理等全链路 Agent 开发能力。
+可视化 AI Agent 构建平台 — 把 LLM、工具、知识库、MCP 服务器、技能(Skill) 编成可发布的工作流，对外通过签名 API Key 调用。
 
 ## 架构概览
 
 ```
-┌─────────────────────────────────────────────────┐
-│                  Web (Next.js 16)                │
-│  Admin Dashboard / Workflow Editor / Chat UI     │
-├─────────────────────────────────────────────────┤
-│              Agent Service (FastAPI)             │
-│  LangGraph Runtime / ReAct Agent / Tool Executor│
-├──────────────┬──────────────┬───────────────────┤
-│  PostgreSQL  │    Redis     │   pgvector (RAG)  │
-└──────────────┴──────────────┴───────────────────┘
+┌────────────────────────────────────────────────────────────┐
+│                    Web (Next.js 16)                         │
+│   Admin (受 Proxy 鉴权) / Workflow Editor / Front Chat UI   │
+├────────────────────────────────────────────────────────────┤
+│                   Agent Service (FastAPI)                   │
+│  ┌──────────┬─────────────┬────────────┬─────────────────┐  │
+│  │ ReAct    │  Workflow   │ Skill      │ MCP / Tool      │  │
+│  │ Runtime  │  Engine     │ Executor   │ Executor        │  │
+│  └──────────┴─────────────┴────────────┴─────────────────┘  │
+│                  ↓ External API (/v1/*)                     │
+│            Bearer + 滑动窗口限流 + ApiCallLog               │
+├────────────┬───────────┬──────────────┬─────────────────────┤
+│ PostgreSQL │   Redis   │ Chroma       │ MCP Servers (stdio  │
+│ (pgvector) │ (限流/    │ / Qdrant     │  / sse / streamable │
+│            │  会话)    │ (RAG 向量库) │  -http)             │
+└────────────┴───────────┴──────────────┴─────────────────────┘
 ```
 
 ## 核心功能
 
-- **可视化工作流编排** — 基于 React Flow 的拖拽式 Agent 工作流设计器
-- **ReAct Agent 运行时** — 基于 LangGraph 的自主推理与工具调用循环
-- **工具管理** — 支持 HTTP API / 函数 / 数据库查询 / Mock 四种工具类型，在线测试执行
-- **UI 工具** — 追问澄清、确认弹窗等前端交互组件
-- **知识库 (RAG)** — 基于 pgvector 的文档向量检索
-- **提示词管理** — 版本化提示词模板，支持变量注入
-- **LLM 多供应商** — 支持 OpenAI 兼容接口，可配置多个模型供应商
-- **运行日志** — 完整记录 Agent 执行过程，含工具调用链和 UI 组件输出
+### 工作流与 Agent
+- **可视化工作流编排** — React Flow 拖拽式画布，节点支持 Agent / RAG / Tool / Skill / MCP / Output / Condition / Approval
+- **ReAct Agent 运行时** — LangGraph 驱动的自主推理循环，工具调用、知识检索、短期记忆（PostgresSaver checkpointer）
+- **Workflow / ReAct 双模** — 有 workflow 定义按 DAG 拓扑执行，无 workflow 自动落到 ReAct 自主模式
+
+### 技能与扩展
+- **Skill 系统** — 三种类型：`prompt`（提示词模板）/ `chain`（多步链）/ `workflow`（嵌套调用其他工作流，真实执行非引用）
+- **MCP 服务器集成** — 支持 stdio / SSE / streamable-http 三种传输；自动发现 tools / resources / prompts
+- **业务工具** — HTTP API / function / database / mock 四种类型，管理后台在线测试
+
+### 知识库与 RAG
+- **多策略 RAG** — `traditional`（混合检索）/ `graph_rag`（图谱）/ `light_rag`（轻量实体）/ `topo`（拓扑感知）
+- **向量后端可换** — pgvector / Chroma / Qdrant
+- **完整入库链路** — 文档解析（PDF/Word/Markdown）→ 分块 → Embedding → 向量入库 → 检索 + Rerank
+
+### 对外能力
+- **外部 API（/v1）** — 已发布、`apiEnabled=true` 的 workflow 通过 Bearer Token 调用，支持同步与 SSE 流式两种端点
+- **API Key 管理** — 明文仅创建/轮换时返回一次（SHA-256 存哈希），按 scope / workflowId / domainCode 限权
+- **双层滑动窗口限流** — Redis ZSET 实现，单 Key + 全局两道阈值，member 加随机后缀避免同毫秒并发覆盖
+- **完整调用日志** — `ApiCallLog` 记录端点、状态码、耗时、IP、错误信息
+
+### 管理后台与运维
+- **管理后台鉴权** — Next.js 16 Proxy 全局拦截 `/admin/*` 与 `/api/admin/*`；HMAC-SHA256 签名 cookie，HttpOnly + SameSite=Lax，单密码模式
+- **占位密钥拒绝** — `admin-auth.ts` 维护历史/当前占位黑名单，即便 `cp .env.example` 也无法用占位登录
+- **提示词版本化** — Prompt 模板 + 版本历史，支持变量注入
+- **多供应商 LLM** — OpenAI 兼容协议，可配置多个供应商
+- **运行日志** — `AgentRun` + `WorkflowNodeRun` + `AgentToolCall` 完整记录单次执行的轨迹
 
 ## 技术栈
 
 | 层级 | 技术 |
 |------|------|
-| 前端 | Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, React Flow |
-| 后端 | FastAPI, LangGraph, LangChain, SQLAlchemy (async) |
-| 数据 | PostgreSQL (pgvector), Redis |
-| 工具 | Prisma ORM, Docker Compose |
+| 前端 | Next.js 16 (App Router + Proxy)、React 19、TypeScript、Tailwind CSS、shadcn/ui、React Flow |
+| 后端 | FastAPI、LangGraph、LangChain、SQLAlchemy (async)、httpx |
+| 数据 | PostgreSQL (pgvector)、Redis、Chroma / Qdrant |
+| 协议 | Model Context Protocol (MCP)、Server-Sent Events (SSE) |
+| 工具链 | Prisma ORM、Docker Compose、uv / pip-installable agent-service |
 
 ## 快速开始
 
 ### 前置要求
-
-- Node.js >= 18
+- Node.js >= 20
 - Python >= 3.11
 - Docker & Docker Compose
-- pnpm (推荐) 或 npm
+- `openssl`（一般系统自带，setup-env.sh 用它生成 session secret）
 
-### 1. 克隆仓库
+### 1. 克隆并一键 setup
 
 ```bash
-git clone https://github.com/your-username/AgentForge.git
+git clone https://github.com/fest007/AgentForge.git
 cd AgentForge
+
+# 一键脚本：起 docker + 配 .env（自动生成 ADMIN_SESSION_SECRET 和 ADMIN_PASSWORD）+ 装依赖 + 跑迁移 + 灌种子
+./scripts/setup.sh
 ```
 
-### 2. 启动基础设施
+`setup.sh` 内部会调 `scripts/setup-env.sh --gen-password`，**首次运行会在终端打印一次随机 ADMIN_PASSWORD，请立即保存。** 丢了直接看 `web/.env`，或重跑 `./scripts/setup-env.sh --gen-password` 重新生成。
+
+### 2. 填 OpenAI Key
+
+打开 `web/.env`，把 `OPENAI_API_KEY` 改成你的真实 Key（其它变量已自动配好）。
+
+### 3. 日常启动（3 个终端）
 
 ```bash
-docker compose up -d
+./scripts/start-infra.sh    # PostgreSQL + Redis（容器已起则跳过）
+./scripts/start-agent.sh    # FastAPI Agent Service @ :8000
+./scripts/start-web.sh      # Next.js Web @ :3000
 ```
 
-这会启动 PostgreSQL (pgvector) 和 Redis。
+访问：
+- 前台对话：http://localhost:3000/app
+- 管理后台：http://localhost:3000/admin（首次访问会跳登录）
+- Agent API 文档：http://localhost:8000/docs
+- 外部 API 接入文档：http://localhost:3000/admin/api-docs
 
-### 3. 配置环境变量
+### 4. 升级老环境（已经在跑、`/api/admin/auth/login` 返回 500）
 
 ```bash
-cp .env.example web/.env
+./scripts/setup-env.sh --gen-password   # 幂等补缺失变量 + 生成密码
+./scripts/stop-all.sh && ./scripts/start-agent.sh && ./scripts/start-web.sh
 ```
 
-编辑 `web/.env`，填入你的 OpenAI API Key：
-
-```env
-OPENAI_API_KEY="sk-your-real-key"
-OPENAI_BASE_URL="https://api.openai.com/v1"
-```
-
-### 4. 启动 Web 服务
+### 5. 关停
 
 ```bash
-cd web
-pnpm install
-npx prisma generate
-npx prisma migrate deploy
-npx tsx prisma/seed.ts
-pnpm dev
-```
-
-访问 http://localhost:3000
-
-### 5. 启动 Agent Service
-
-```bash
-cd agent-service
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+./scripts/stop-all.sh    # 清 :3000 / :8000 端口 + docker compose down
 ```
 
 ## 项目结构
 
 ```
 AgentForge/
-├── web/                          # Next.js 前端 + BFF
-│   ├── src/app/(admin)/admin/    # 管理后台页面
-│   │   ├── tools/                # 业务工具管理
-│   │   ├── workflows/            # 工作流编辑器
-│   │   ├── domains/              # 业务域管理
-│   │   ├── prompts/              # 提示词管理
-│   │   ├── knowledge-bases/      # 知识库管理
-│   │   ├── llm-providers/        # LLM 供应商配置
-│   │   └── agent-runs/           # 运行日志
-│   ├── src/app/api/              # API Routes (BFF)
-│   ├── src/modules/              # 业务模块
-│   │   └── workflow-builder/     # 工作流编辑器组件
-│   └── prisma/                   # 数据模型 & 迁移
-├── agent-service/                # Python Agent 运行时
+├── web/                                     # Next.js 16 前端 + BFF
+│   ├── src/proxy.ts                         # 全局鉴权 Proxy（取代 middleware）
+│   ├── src/lib/admin-auth.ts                # HMAC session + 占位密钥拒绝
+│   ├── src/app/(admin)/admin/               # 管理后台
+│   │   ├── login/                           # 登录页
+│   │   ├── domains / prompts / tools/       # 业务配置
+│   │   ├── workflows/                       # 工作流编辑器
+│   │   ├── skills / mcp-servers/            # 技能 / MCP 注册
+│   │   ├── knowledge-bases/                 # 知识库 + 多策略 RAG
+│   │   ├── api-keys / api-docs/             # 外部 API Key 与文档
+│   │   ├── llm-providers / agent-runs/      # 供应商 / 运行日志
+│   │   └── approvals/                       # 审批任务
+│   ├── src/app/(front)/app/[domainCode]/    # 前台对话页（SSE 流式）
+│   ├── src/app/api/admin/                   # 管理 API（被 Proxy 保护）
+│   ├── src/app/api/admin/auth/              # login / logout 端点
+│   ├── src/modules/workflow-builder/        # 画布、节点、属性面板
+│   ├── src/modules/knowledge-center/        # 文档/分块/检索 UI
+│   └── prisma/                              # schema + migrations
+├── agent-service/                           # FastAPI Agent 运行时
 │   └── app/
-│       ├── api/                  # FastAPI 路由
-│       ├── core/                 # ReAct Agent, Runtime
-│       ├── nodes/                # LangGraph 节点
-│       ├── tools/                # 工具注册与执行器
-│       ├── rag/                  # RAG 检索
-│       └── guardrails/           # 安全护栏
-├── docs/                         # 设计文档
-├── scripts/                      # 启动/部署脚本
-└── docker-compose.yml            # 基础设施编排
+│       ├── api/                             # agent_run / external / skill / mcp / knowledge
+│       ├── core/                            # ReAct Agent / Runtime / GraphBuilder
+│       ├── nodes/                           # agent / rag / tool / skill / mcp_tool / output
+│       ├── skills/                          # SkillExecutor + Registry
+│       ├── mcp/                             # MCP 客户端
+│       ├── rag/                             # 解析/分块/向量库/策略/检索/Rerank
+│       └── tools/                           # 业务工具注册与执行
+├── scripts/                                 # setup / start / stop 脚本
+└── docker-compose.yml
 ```
 
-## 工具系统
-
-### 内置工具
-
-| 工具 | 类型 | 说明 |
-|------|------|------|
-| 网页搜索 | function | 博查搜索 API（需配置 Key） |
-| 天气查询 | http_api | wttr.in 免费 API |
-| 网页抓取 | function | Jina Reader |
-| 文本翻译 | function | MyMemory API |
-| 数学计算 | function | 安全表达式求值 |
-| 时间工具 | function | 时区转换/日期计算 |
-| JSON 解析 | function | 路径提取 |
-| 文档摘要 | function | 中文分句摘要 |
-
-### 自定义工具
-
-在管理后台「业务工具」页面可以创建自定义工具，支持：
-- 配置 HTTP API 端点和参数
-- 配置 API Key（详情页有"申请 Key"快捷跳转）
-- 在线测试执行
-- JSON Schema 定义输入输出
-
-## 环境变量说明
+## 环境变量
 
 | 变量 | 说明 | 默认值 |
 |------|------|--------|
 | `DATABASE_URL` | PostgreSQL 连接串 | `postgresql://agentforge:agentforge123@localhost:5432/agentforge` |
 | `REDIS_URL` | Redis 连接串 | `redis://localhost:6379` |
 | `AGENT_SERVICE_URL` | Agent Service 地址 | `http://localhost:8000` |
-| `OPENAI_API_KEY` | OpenAI API Key | - |
-| `OPENAI_BASE_URL` | OpenAI 兼容 API 地址 | `https://api.openai.com/v1` |
+| `OPENAI_API_KEY` | LLM API Key | - |
+| `OPENAI_BASE_URL` | LLM 兼容 API 地址 | `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | 默认模型 | `gpt-4o-mini` |
+| `EMBEDDING_MODEL` | Embedding 模型 | `text-embedding-3-small` |
+| `ADMIN_PASSWORD` | 管理后台密码（占位会被拒绝） | setup-env.sh 自动生成 |
+| `ADMIN_SESSION_SECRET` | Session HMAC 密钥（≥32 字符） | setup-env.sh 自动生成 |
+| `NEXT_PUBLIC_AGENT_API_BASE_URL` | API 文档展示的 base URL，覆盖默认 `:8000` 推断 | - |
+
+## 脚本一览
+
+| 脚本 | 用途 |
+|------|------|
+| `scripts/setup.sh` | 一键完整初始化（docker + env + 依赖 + 迁移 + 种子） |
+| `scripts/setup-env.sh [--gen-password]` | 幂等准备 `web/.env`；带 flag 时自动生成强密码 |
+| `scripts/setup-db.sh` | 单跑数据库迁移 + 种子 |
+| `scripts/start-infra.sh` | 启动 PostgreSQL + Redis 容器 |
+| `scripts/start-agent.sh` | 启动 FastAPI Agent Service（:8000） |
+| `scripts/start-web.sh` | 启动 Next.js Web（:3000），`migrate deploy` 失败 fail-fast |
+| `scripts/stop-all.sh` | 优雅终止 :3000 / :8000，再 `docker compose down` |
 
 ## License
 
 MIT
+

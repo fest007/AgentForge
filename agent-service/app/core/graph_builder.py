@@ -9,8 +9,10 @@ from langgraph.graph import END, StateGraph
 
 from app.core.state import AgentState
 from app.nodes.agent_node import agent_node
+from app.nodes.mcp_tool_node import mcp_tool_node
 from app.nodes.output_node import output_node
 from app.nodes.rag_node import rag_node
+from app.nodes.skill_node import skill_node
 from app.nodes.tool_node import tool_node
 
 
@@ -64,6 +66,16 @@ class GraphBuilder:
                 graph.add_node(node_id, rag_node(node_config, self.session))
             elif node_type == "tool":
                 graph.add_node(node_id, tool_node(node_config, self.session))
+            elif node_type == "skill":
+                graph.add_node(
+                    node_id,
+                    skill_node({**self.domain_config, "nodeConfig": node_config}, self.session),
+                )
+            elif node_type == "mcp_tool":
+                graph.add_node(
+                    node_id,
+                    mcp_tool_node({**self.domain_config, "nodeConfig": node_config}, self.session),
+                )
             elif node_type == "output":
                 graph.add_node(node_id, output_node({**self.domain_config, "nodeConfig": node_config}))
             else:

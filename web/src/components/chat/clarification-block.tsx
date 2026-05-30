@@ -7,12 +7,15 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/componen
 import type { ChatBlockProps, ClarificationData } from "./types"
 
 export function ClarificationBlock({ block, onAction }: ChatBlockProps) {
-  const data = block.data as ClarificationData | undefined
-  if (!data?.questions?.length) return null
-
+  // 所有 Hook 必须在任何条件 return 之前调用（react-hooks/rules-of-hooks）。
+  // 之前的版本先 `if (!data) return null` 再 useState，遇到同一组件实例先没数据
+  // 后来到的渲染序列就会触发 Hook 顺序错位，eslint 也已经报过。
   const [selections, setSelections] = useState<Record<string, string>>({})
   const [freeText, setFreeText] = useState("")
   const [submitted, setSubmitted] = useState(false)
+
+  const data = block.data as ClarificationData | undefined
+  if (!data?.questions?.length) return null
 
   const isSingle = data.questions.length === 1
 

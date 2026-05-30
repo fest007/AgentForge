@@ -283,6 +283,8 @@ class AgentRuntime:
         from app.nodes.rag_node import rag_node
         from app.nodes.tool_node import tool_node
         from app.nodes.output_node import output_node
+        from app.nodes.skill_node import skill_node
+        from app.nodes.mcp_tool_node import mcp_tool_node
 
         definition = workflow.get("definition", {})
         nodes = definition.get("nodes", [])
@@ -349,6 +351,14 @@ class AgentRuntime:
 
             elif node_type == "tool":
                 node_fn = tool_node(node_config, self.session)
+                state = await node_fn(state)
+
+            elif node_type == "skill":
+                node_fn = skill_node({**domain_config, "nodeConfig": node_config}, self.session)
+                state = await node_fn(state)
+
+            elif node_type == "mcp_tool":
+                node_fn = mcp_tool_node({**domain_config, "nodeConfig": node_config}, self.session)
                 state = await node_fn(state)
 
             elif node_type == "output":

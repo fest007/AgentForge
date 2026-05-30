@@ -80,15 +80,20 @@ model Tool {
 }
 
 model KnowledgeBase {
-  id          String   @id @default(cuid())
-  name        String
-  code        String   @unique
-  description String?
-  type        String
-  config      Json?
-  enabled     Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  code            String   @unique
+  description     String?
+  type            String
+  config          Json?
+  ragStrategy     String   @default("traditional") // traditional | graph_rag | light_rag | topo
+  indexConfig     Json     @default("{}")          // chunk_size/overlap/strategy/embedding_model/dimension
+  retrievalConfig Json     @default("{}")          // search_type/top_k/threshold/rerank/hybrid_alpha
+  bm25Index       Json?                            // BM25 索引元数据（IDF/N/平均文档长度等）
+  graphData       Json?                            // GraphRAG/LightRAG 知识图谱元数据
+  enabled         Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   documents KnowledgeDocument[]
   chunks    KnowledgeChunk[]
@@ -115,6 +120,10 @@ model KnowledgeChunk {
   content         String
   metadata        Json?
   embeddingRef    String?
+  vectorId        String?  // Chroma/Qdrant 向量主键
+  bm25Terms       String[] // BM25 分词缓存
+  entities        Json?    // GraphRAG/LightRAG 抽取的实体
+  relations       Json?    // GraphRAG/LightRAG 抽取的关系三元组
   createdAt       DateTime @default(now())
 
   knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id])
@@ -168,17 +177,20 @@ model ApprovalTask {
 }
 
 model WorkflowDefinition {
-  id         String   @id @default(cuid())
-  domainCode String
-  name       String
-  code       String
-  type       String
-  version    Int
-  status     String   @default("draft")
-  definition Json
-  createdBy  String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id           String   @id @default(cuid())
+  domainCode   String
+  name         String
+  code         String
+  type         String
+  version      Int
+  status       String   @default("draft")
+  definition   Json
+  apiEnabled   Boolean  @default(false)
+  inputSchema  Json?
+  outputSchema Json?
+  createdBy    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model WorkflowNodeRun {
@@ -255,4 +267,79 @@ model LlmProvider {
   isDefault Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id           String   @id @default(cuid())
+  name         String
+  code         String   @unique
+  description  String?
+  category     String   @default("general")
+  type         String   // prompt | chain | workflow
+  definition   Json     // steps/tools/prompts/knowledgeBaseIds
+  inputSchema  Json?
+  outputSchema Json?
+  config       Json?
+  enabled      Boolean  @default(true)
+  builtIn      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model McpServer {
+  id          String    @id @default(cuid())
+  name        String
+  code        String    @unique
+  description String?
+  transport   String    // stdio | sse | streamable-http
+  config      Json      // command/args/url/env/headers
+  tools       Json?     // 自动发现：工具列表
+  resources   Json?     // 自动发现：资源列表
+  prompts     Json?     // 自动发现：prompt 列表
+  enabled     Boolean   @default(true)
+  status      String    @default("disconnected") // connected | disconnected | error
+  lastError   String?
+  lastPingAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  name        String
+  prefix      String    // 前 12 位，用于 UI 识别（如 "af_xxxxxxxx"）
+  hashedKey   String    @unique // SHA-256
+  scopes      Json      // ["workflow:execute", "workflow:read"]
+  workflowIds String[]
+  domainCodes String[]
+  rateLimit   Int       @default(100) // 每分钟请求数
+  enabled     Boolean   @default(true)
+  expiresAt   DateTime?
+  lastUsedAt  DateTime?
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  callLogs ApiCallLog[]
+}
+
+model ApiCallLog {
+  id           String   @id @default(cuid())
+  apiKeyId     String
+  workflowId   String?
+  endpoint     String
+  method       String
+  statusCode   Int
+  durationMs   Int
+  requestSize  Int?
+  responseSize Int?
+  errorMessage String?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  apiKey ApiKey @relation(fields: [apiKeyId], references: [id])
+
+  @@index([apiKeyId, createdAt])
+  @@index([workflowId, createdAt])
 }

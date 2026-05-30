@@ -25,6 +25,7 @@ interface WorkflowData {
   type: string;
   version: number;
   status: string;
+  apiEnabled?: boolean;
   definition: any;
   createdAt: string;
   updatedAt: string;
@@ -107,6 +108,20 @@ export default function WorkflowEditorPage() {
     }
   }, [workflow, workflowId]);
 
+  const handleToggleApiEnabled = useCallback(async () => {
+    if (!workflow) return;
+    const next = !(workflow.apiEnabled || false);
+    const res = await fetch(`/api/admin/workflows/${workflowId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiEnabled: next }),
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      setWorkflow(updated);
+    }
+  }, [workflow, workflowId]);
+
   const handleReactConfigChange = useCallback(
     (config: Record<string, unknown>) => {
       if (!workflow) return;
@@ -168,6 +183,15 @@ export default function WorkflowEditorPage() {
           {isDirty && !isReact && (
             <span className="text-xs text-amber-600">未保存</span>
           )}
+          <label className="flex items-center gap-1.5 text-xs text-zinc-300 cursor-pointer px-2 py-1 rounded border border-zinc-700">
+            <input
+              type="checkbox"
+              checked={workflow.apiEnabled || false}
+              onChange={handleToggleApiEnabled}
+              className="rounded border-zinc-600"
+            />
+            <span>开放外部 API</span>
+          </label>
           <Button
             variant="outline"
             size="sm"

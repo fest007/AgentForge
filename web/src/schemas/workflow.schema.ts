@@ -14,6 +14,8 @@ export const workflowNodeSchema = z.object({
     "multi_agent",
     "rag",
     "tool",
+    "skill",
+    "mcp_tool",
     "condition",
     "transform",
     "guardrail",

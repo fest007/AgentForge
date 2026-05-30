@@ -62,7 +62,11 @@
       "tools": "业务工具",
       "uiTools": "UI 工具",
       "knowledgeBases": "知识库",
+      "skills": "技能",
+      "mcpServers": "MCP 服务",
       "workflows": "工作流",
+      "apiKeys": "API 密钥",
+      "apiDocs": "API 文档",
       "approvals": "审核任务",
       "agentRuns": "运行日志",
       "llmProviders": "模型配置"
@@ -121,6 +125,38 @@
       "testConnection": "测试连接",
       "connectionSuccess": "连接成功",
       "connectionFailed": "连接失败"
+    },
+    "skills": {
+      "title": "技能管理",
+      "subtitle": "把一组 Prompt / 工具 / 知识检索 / 工作流封装成可复用的能力单元",
+      "create": "新建技能",
+      "type": "类型",
+      "category": "分类",
+      "definition": "定义",
+      "test": "在线测试"
+    },
+    "mcpServers": {
+      "title": "MCP 服务管理",
+      "subtitle": "接入 Model Context Protocol 服务器，自动发现工具/资源/Prompt",
+      "create": "添加 MCP 服务",
+      "transport": "传输方式",
+      "status": "状态",
+      "discover": "刷新工具",
+      "test": "连通性测试"
+    },
+    "apiKeys": {
+      "title": "API 密钥管理",
+      "subtitle": "为外部系统签发 API Key，控制工作流调用权限与限流",
+      "create": "签发新密钥",
+      "scopes": "权限范围",
+      "rateLimit": "速率限制",
+      "expiresAt": "过期时间",
+      "lastUsedAt": "最近使用",
+      "revoke": "吊销"
+    },
+    "apiDocs": {
+      "title": "外部 API 文档",
+      "subtitle": "为外部系统提供的工作流执行接口说明"
     }
   },
   "domains": {
